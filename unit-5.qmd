@@ -1,0 +1,634 @@
+---
+title: "Sorting algorithms"
+subtitle: "Programming — C++"
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    incremental: false
+    css: assets/styles.css
+---
+
+## Contents
+
+-   [Sorting algorithms](#/section-sorting)
+-   [Bubble sort](#/section-bubble)
+-   [Insertion sort](#/section-insertion)
+-   [Selection sort](#/section-selection)
+-   [Heap sort](#/section-heap)
+-   [Comparative](#/section-comparative)
+-   [Search algorithms](#/section-search)
+
+# Sorting {#section-sorting .section-slide}
+
+## Sorting (1)
+
+A vector $v$ of $n$ elements is **sorted upwards** if
+
+$$\forall i,\; 0 \le i < n-1:\; v[i] \le v[i+1]$$
+
+::: {.vector-diagram}
+<div class="row">
+  <div><div class="cell sorted">1</div><div class="idx">0</div></div>
+  <div><div class="cell sorted">3</div><div class="idx">1</div></div>
+  <div><div class="cell sorted">4</div><div class="idx">2</div></div>
+  <div><div class="cell sorted">7</div><div class="idx">3</div></div>
+  <div><div class="cell sorted">9</div><div class="idx">4</div></div>
+</div>
+<div class="zone sorted">sorted ✓</div>
+:::
+
+# Bubble sort {#section-bubble .section-slide}
+
+## Bubble sort: idea
+
+-   Also known as **direct swap**.
+-   Exchange pairs of consecutive elements when necessary: if $v[k] > v[k+1]$, swap them.
+-   In each pass, the next largest element "goes up like a bubble" to the sorted part.
+
+::: {.vector-diagram}
+<div class="row">
+  <div><div class="cell unsorted">?</div><div class="idx">0</div></div>
+  <div><div class="cell unsorted">…</div></div>
+  <div><div class="cell unsorted">?</div><div class="idx">n-i-1</div></div>
+  <div><div class="cell sorted">?</div><div class="idx">n-i</div></div>
+  <div><div class="cell sorted">…</div></div>
+  <div><div class="cell sorted">?</div><div class="idx">n-1</div></div>
+</div>
+<div class="row">
+  <div class="zone unsorted" style="width:190px">Not sorted</div>
+  <div class="zone sorted" style="width:190px">sorted, ≥</div>
+</div>
+:::
+
+## Bubble sort: example
+
+Sort $v = [5, 1, 4, 2, 8]$:
+
+::: {.vector-diagram}
+<div class="row">
+  <div><div class="cell unsorted">5</div><div class="idx">0</div></div>
+  <div><div class="cell unsorted">1</div><div class="idx">1</div></div>
+  <div><div class="cell unsorted">4</div><div class="idx">2</div></div>
+  <div><div class="cell unsorted">2</div><div class="idx">3</div></div>
+  <div><div class="cell unsorted">8</div><div class="idx">4</div></div>
+</div>
+<div class="zone">initial state</div>
+:::
+
+::: {.vector-diagram}
+<div class="row">
+  <div><div class="cell sorted">1</div><div class="idx">0</div></div>
+  <div><div class="cell sorted">4</div><div class="idx">1</div></div>
+  <div><div class="cell sorted">2</div><div class="idx">2</div></div>
+  <div><div class="cell current">5</div><div class="idx">3</div></div>
+  <div><div class="cell sorted">8</div><div class="idx">4</div></div>
+</div>
+<div class="zone">after pass 1 — 5 and 8 bubbled to their positions</div>
+:::
+
+::: {.vector-diagram}
+<div class="row">
+  <div><div class="cell sorted">1</div><div class="idx">0</div></div>
+  <div><div class="cell sorted">2</div><div class="idx">1</div></div>
+  <div><div class="cell current">4</div><div class="idx">2</div></div>
+  <div><div class="cell sorted">5</div><div class="idx">3</div></div>
+  <div><div class="cell sorted">8</div><div class="idx">4</div></div>
+</div>
+<div class="zone">after pass 2 — done</div>
+:::
+
+## Bubble sort: code — basic version
+
+Two loops: one pass per iteration, comparing consecutive pairs:
+
+```c
+void bubblesort(int v[], int n) {
+    for (int i = 0; i < n - 1; i++) {          // one pass per iteration
+        for (int k = 0; k < n - 1; k++) {      // compare consecutive pairs
+            if (v[k] > v[k + 1]) {
+                swap(v[k], v[k + 1]);
+            }
+        }
+    }
+}
+```
+
+::: {.fragment}
+After pass $i$, the $i$ largest elements are at the end... but this version does **$n-1$ passes anyway**, even if the vector is already sorted.
+:::
+
+## Bubble sort: optimization 1 — stop early
+
+If a whole pass makes **no exchange**, the vector is already sorted → stop:
+
+```c
+void bubblesort(int v[], int n) {
+    bool sorted = false;
+    for (int i = 0; i < n - 1 && !sorted; i++) {
+        sorted = true;              // assume sorted...
+        for (int k = 0; k < n - 1; k++) {
+            if (v[k] > v[k + 1]) {
+                swap(v[k], v[k + 1]);
+                sorted = false;     // an exchange occurred → not sorted
+            }
+        }
+    }
+}
+```
+
+::: {.fragment}
+If an already sorted vector is detected at pass 1, we finish in a single pass: $O(n)$ instead of $O(n^2)$.
+:::
+
+## Bubble sort: optimization 2 — skip the sorted part
+
+After pass $i$, the last $i$ elements are already in place → the inner loop does not need to visit them:
+
+```c
+void bubblesort(int v[], int n) {
+    bool sorted = false;
+    for (int i = 0; i < n - 1 && !sorted; i++) {
+        sorted = true;
+        for (int k = 0; k < n - 1 - i; k++) {   // skip the sorted suffix
+            if (v[k] > v[k + 1]) {
+                swap(v[k], v[k + 1]);
+                sorted = false;
+            }
+        }
+    }
+}
+```
+
+::: {.fragment}
+Both optimizations combined: each pass does less work, and the sort can end early when no exchange occurs.
+:::
+
+## Bubble sort: try it!
+
+::: {.sort-widget #bubble-app}
+<div class="b-controls">
+<button data-act="shuffle">🔀 Shuffle</button>
+<button data-act="step">⏭ Step</button>
+<button data-act="play" class="b-play">▶ Play</button>
+<button data-act="reset">↺ Reset</button>
+<span class="b-status"></span>
+</div>
+<div class="b-array"></div>
+<div class="b-msg"></div>
+:::
+
+<script src="assets/bubble.js"></script>
+
+## Bubble sort: your turn
+
+::: {.callout-note}
+1.  Create a project called **sorting**.
+2.  In the main program, define an array with 8 `int` elements.
+3.  Implement `void bubblesort(int v[8])`.
+:::
+
+::: {.callout-tip}
+**Homework:** implement the complete version of `bubblesort` with both optimizations we saw in class (stop early when no exchange occurs, and do not iterate over the sorted part of the vector).
+:::
+
+# Insertion sort {#section-insertion .section-slide}
+
+## Insertion sort: idea
+
+-   The elements in $v[0..i-1]$ are **sorted**, but not necessarily in their final positions.
+-   In $v[i..n-1]$ there may be elements smaller than any in $v[0..i-1]$.
+-   Insert $v[i]$ where it belongs in $v[0..i]$.
+
+::: {.vector-diagram}
+<div class="row">
+  <div><div class="cell sorted">?</div><div class="idx">0</div></div>
+  <div><div class="cell sorted">…</div></div>
+  <div><div class="cell sorted">?</div><div class="idx">i-1</div></div>
+  <div><div class="cell current">?</div><div class="idx">i</div></div>
+  <div><div class="cell unsorted">…</div><div class="idx"></div></div>
+  <div><div class="cell unsorted">?</div><div class="idx">n-1</div></div>
+</div>
+<div class="row">
+  <div class="zone sorted" style="width:190px">sorted</div>
+  <div class="zone unsorted" style="width:190px">Not sorted</div>
+</div>
+:::
+
+## Insertion sort: code
+
+```c
+void insertion_sort(int v[], int n) {
+    for (unsigned int i = 1; i < n; i++) {
+        // search in reverse: from i to 0
+        int j = i;
+        while (j > 0 && v[j] < v[j - 1]) {
+            swap(v[j], v[j - 1]);   // moves the element left,
+            j--;                    // shifting the others right
+        }
+    }
+}
+```
+
+> While searching for the insertion position, elements move **one place to the right** (to leave the gap). So the search goes in **reverse**: from $i$ down to $0$.
+
+## Insertion sort: try it!
+
+::: {.sort-widget #insertion-app}
+<div class="b-controls">
+<button data-act="shuffle">🔀 Shuffle</button>
+<button data-act="step">⏭ Step</button>
+<button data-act="play" class="b-play">▶ Play</button>
+<button data-act="reset">↺ Reset</button>
+<span class="b-status"></span>
+</div>
+<div class="b-array"></div>
+<div class="b-msg"></div>
+:::
+
+<script src="assets/insertion.js"></script>
+
+## Insertion sort: your turn
+
+::: {.callout-note}
+Using the previous project, implement another function with the insertion sort method.
+:::
+
+# Selection sort {#section-selection .section-slide}
+
+## Selection sort: idea
+
+-   The elements in $v[0..i-1]$ are sorted **and in their final positions**; they are all $\le$ any element in $v[i..n-1]$.
+-   In each iteration, find the minimum of $v[i..n-1]$ and swap it into position $i$.
+
+::: {.vector-diagram}
+<div class="row">
+  <div><div class="cell sorted">?</div><div class="idx">0</div></div>
+  <div><div class="cell sorted">…</div></div>
+  <div><div class="cell sorted">?</div><div class="idx">i-1</div></div>
+  <div><div class="cell current">?</div><div class="idx">i</div></div>
+  <div><div class="cell unsorted">…</div><div class="idx"></div></div>
+  <div><div class="cell unsorted">?</div><div class="idx">n-1</div></div>
+</div>
+<div class="row">
+  <div class="zone sorted" style="width:190px">sorted, ≤</div>
+  <div class="zone unsorted" style="width:190px">Not sorted</div>
+</div>
+:::
+
+## Selection sort: code
+
+```c
+void selection_sort(int v[], int n) {
+    for (unsigned int i = 0; i < n - 1; i++) {
+        unsigned int pmin = i;
+        for (unsigned int k = i + 1; k < n; k++) {
+            if (v[k] < v[pmin]) pmin = k;
+        }
+        swap(v[i], v[pmin]);
+    }
+}
+```
+
+::: {.fragment}
+This method also works using the **maximum**, sorting from right to left.
+:::
+
+## Selection sort: try it!
+
+::: {.sort-widget #selection-app}
+<div class="b-controls">
+<button data-act="shuffle">🔀 Shuffle</button>
+<button data-act="step">⏭ Step</button>
+<button data-act="play" class="b-play">▶ Play</button>
+<button data-act="reset">↺ Reset</button>
+<span class="b-status"></span>
+</div>
+<div class="b-array"></div>
+<div class="b-msg"></div>
+:::
+
+<script src="assets/selection.js"></script>
+
+## Selection sort: your turn
+
+::: {.callout-note}
+Implement a new sorting function using the selection sort method.
+:::
+
+::: {.callout-tip}
+**Homework:** there are more (and much more efficient) sorting methods. Choose one, study it and answer:
+
+-   What are its advantages? Is it faster than the ones studied here?
+-   Are you able to implement it?
+:::
+
+# Heap sort {#section-heap .section-slide}
+
+## Heap sort: motivation
+
+Same skeleton as selection sort... but finding the max is slow:
+
+```c
+for (unsigned int i = n-1; i > 0; i--) {
+    get position pmax of the biggest element in v[0..i];  // O(i)  ← slow!
+    swap v[pmax] and v[i];
+    ...
+}
+```
+
+::: {.fragment}
+**Idea:** keep $v[0..i]$ organized as a **heap**, so the max is always at the root: $O(1)$.
+:::
+
+## Heap sort: heap structure
+
+::: {.columns}
+:::: {.column width="55%"}
+The unsorted section $v[0..i]$ is a **binary tree** stored in the array:
+
+-   Root at $0$; element $k$ has children at $2k+1$ and $2k+2$.
+-   **Children $\le$ parent** (max-heap) → the max is the **root**.
+
+::: {.fragment}
+A heap is **not a sorted array**: only *parent $\ge$ child* is required.
+:::
+::::
+:::: {.column width="45%"}
+```{mermaid}
+graph TD
+    A["15"] --> B["10"]
+    A --> C["12"]
+    B --> D["8"]
+    B --> E["7"]
+    C --> F["5"]
+    C --> G["3"]
+```
+::::
+:::
+
+## Heap sort: array ↔ tree
+
+::: {.columns}
+:::: {.column width="40%"}
+**Array representation**
+
+$v = [15, 10, 12, 8, 7, 5, 3]$
+
+| idx | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|-----|---|---|---|---|---|---|---|
+| val | 15 | 10 | 12 | 8 | 7 | 5 | 3 |
+::::
+:::: {.column width="60%"}
+```{mermaid}
+graph TD
+    A["15"] --> B["10"]
+    A --> C["12"]
+    B --> D["8"]
+    B --> E["7"]
+    C --> F["5"]
+    C --> G["3"]
+```
+::::
+:::
+
+## Heap sort: algorithm
+
+```c
+void heap_sort(int v[], int n) {
+    build_heap(v, n);                       // organize v[0..n-1] as a heap
+    for (unsigned int i = n - 1; i > 0; i--) {
+        swap(v[0], v[i]);                   // v[0] is the max of v[0..i]
+        heapify(v, i);                      // fix the heap in v[0..i-1]
+    }
+}
+```
+
+-   After each swap, **only the root is misplaced** → `heapify` is cheap.
+-   `heapify` sinks the root down, always swapping it with its **biggest child**, until the heap property is restored.
+
+## Heap sort: heapify — sinking the root
+
+::: {.heap-intro}
+Starting from $v = [8, 15, 12, 10, 7, 5, 3]$, the root $8$ is out of place. Sink it: **swap it with its biggest child**, repeatedly:
+:::
+
+::: {.heap-steps}
+::: {.columns}
+:::: {.column width="46%"}
+**1 · the root $8$ is too small** (children $15,\ 12$)
+```{mermaid}
+graph TD
+    A["8"]:::bad --> B["15"]
+    A --> C["12"]
+    B --> D["10"]
+    B --> E["7"]
+    C --> F["5"]
+    C --> G["3"]
+    classDef bad fill:#b03a3a,color:#fff
+```
+::::
+:::: {.column width="8%"}
+<div class="heap-arrow">→</div>
+::::
+:::: {.column width="46%"}
+**2 · swap with $15$** — but now $8 < 10$ is still violated
+```{mermaid}
+graph TD
+    A["15"] --> B["8"]:::bad
+    A --> C["12"]
+    B --> D["10"]
+    B --> E["7"]
+    C --> F["5"]
+    C --> G["3"]
+    classDef bad fill:#b03a3a,color:#fff
+```
+::::
+:::
+
+::: {.columns}
+:::: {.column width="46%"}
+**3 · swap with $10$** — it has reached a leaf
+```{mermaid}
+graph TD
+    A["15"] --> B["10"]
+    A --> C["12"]
+    B --> D["8"]:::bad
+    B --> E["7"]
+    C --> F["5"]
+    C --> G["3"]
+    classDef bad fill:#b03a3a,color:#fff
+```
+::::
+:::: {.column width="8%"}
+<div class="heap-arrow">→</div>
+::::
+:::: {.column width="46%"}
+**4 · done:** heap restored ✓ (the same heap as the previous example!)
+```{mermaid}
+graph TD
+    A["15"] --> B["10"]
+    A --> C["12"]
+    B --> D["8"]
+    B --> E["7"]
+    C --> F["5"]
+    C --> G["3"]
+```
+::::
+:::
+:::
+
+## Heap sort: building the heap
+
+`heapify` also **builds** a heap from scratch:
+
+-   $v[\lfloor n/2 \rfloor - 1]$ is the last element that has children.
+-   Section $v[\lfloor n/2 \rfloor - 1 .. n-1]$ is already a heap (leaves); only roots can be wrong.
+
+```c
+// build max heap
+for (int i = n / 2 - 1; i >= 0; i--) {
+    heapify(v, i);
+}
+```
+
+## Heap sort: try it!
+
+::: {.sort-widget #heap-app}
+<div class="b-controls">
+<button data-act="shuffle">🔀 Shuffle</button>
+<button data-act="step">⏭ Step</button>
+<button data-act="play" class="b-play">▶ Play</button>
+<button data-act="reset">↺ Reset</button>
+<span class="b-status"></span>
+</div>
+<div class="h-tree"></div>
+<div class="b-array"></div>
+<div class="b-msg"></div>
+:::
+
+<script src="assets/heap.js"></script>
+
+# Comparative {#section-comparative .section-slide}
+
+## Sorting algorithms: comparative
+
+| Method | Complexity |
+|---|---|
+| Bubble sort | $O(n^2)$ |
+| Insertion sort | $O(n^2)$ |
+| Selection sort | $O(n^2)$ |
+| **Heap sort** | $O(n \log n)$ |
+
+-   Why? `heapify` only takes the root down to the **last level** of the tree.
+-   Number of operations $\propto$ tree height, and the height of a binary tree with $n$ nodes is $\log(n)$.
+
+# Search algorithms {#section-search .section-slide}
+
+## Sequential search
+
+Look for an element in a vector (**no order needed**):
+
+```c
+int sequential_search(T x, const std::vector<T>& a) {
+    for (unsigned int k = 0; k < a.size(); k++) {
+        if (a[k] == x) {
+            return k;
+        }
+    }
+    return -1;   // not found
+}
+```
+
+-   In each step, the search space is reduced by **one unit** → $O(n)$.
+
+## Binary search: idea
+
+Look for an element in a **sorted** vector. In each step, the search space is reduced **by half** → $O(\log n)$.
+
+Check the central element $k = (left + right)/2$:
+
+-   If $x < v[k]$ → continue in the **left** part
+-   If $x > v[k]$ → continue in the **right** part
+
+## Binary search: example
+
+Search $x = 23$ in $v = [2, 3, 5, 8, 12, 16, 23, 34, 56]$:
+
+::: {.vector-diagram}
+<div class="row">
+  <div><div class="cell">2</div><div class="idx">0</div></div>
+  <div><div class="cell">3</div><div class="idx">1</div></div>
+  <div><div class="cell">5</div><div class="idx">2</div></div>
+  <div><div class="cell">8</div><div class="idx">3</div></div>
+  <div><div class="cell current">12</div><div class="idx">4</div></div>
+  <div><div class="cell">16</div><div class="idx">5</div></div>
+  <div><div class="cell">23</div><div class="idx">6</div></div>
+  <div><div class="cell">34</div><div class="idx">7</div></div>
+  <div><div class="cell">56</div><div class="idx">8</div></div>
+</div>
+<div class="zone">k = 4: 23 &gt; 12 → go right</div>
+:::
+
+::: {.vector-diagram}
+<div class="row">
+  <div><div class="cell" style="opacity:.2">2</div><div class="idx" style="opacity:.2">0</div></div>
+  <div><div class="cell" style="opacity:.2">3</div><div class="idx" style="opacity:.2">1</div></div>
+  <div><div class="cell" style="opacity:.2">5</div><div class="idx" style="opacity:.2">2</div></div>
+  <div><div class="cell" style="opacity:.2">8</div><div class="idx" style="opacity:.2">3</div></div>
+  <div><div class="cell" style="opacity:.2">12</div><div class="idx" style="opacity:.2">4</div></div>
+  <div><div class="cell">16</div><div class="idx">5</div></div>
+  <div><div class="cell current">23</div><div class="idx">6</div></div>
+  <div><div class="cell">34</div><div class="idx">7</div></div>
+  <div><div class="cell">56</div><div class="idx">8</div></div>
+</div>
+<div class="zone">k = 6: 23 == 23 → found, return 6</div>
+:::
+
+## Binary search: code
+
+```c
+int binary_search(T x, const std::vector<T>& v) {
+    unsigned int left = 0;
+    unsigned int right = v.size() - 1;
+    unsigned int k = (left + right) / 2;
+    while (left <= right && x != v[k]) {
+        if (x < v[k]) {
+            right = k - 1;
+        }
+        else {
+            left = k + 1;
+        }
+        k = (left + right) / 2;   // central element
+    }
+    if (left > right) {
+        return -1;                // not found
+    }
+    return k;
+}
+```
+
+## Binary search: try it!
+
+::: {.sort-widget #binary-app}
+<div class="b-controls">
+<button data-act="shuffle">🔀 New target</button>
+<button data-act="step">⏭ Step</button>
+<button data-act="play" class="b-play">▶ Play</button>
+<button data-act="reset">↺ Reset</button>
+<span class="b-status"></span>
+</div>
+<div class="b-target"></div>
+<div class="b-array"></div>
+<div class="b-msg"></div>
+:::
+
+<script src="assets/binary.js"></script>
+
+## Summary
+
+| | Sequential | Binary |
+|---|---|---|
+| Requires sorted vector | No | **Yes** |
+| Search space per step | $-1$ | $/2$ |
+| Complexity | $O(n)$ | $O(\log n)$ |

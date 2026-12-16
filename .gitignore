@@ -1,0 +1,15 @@
+# Quarto build/cache
+.quarto/
+/_site/
+
+# Rendered output (regenerate with `quarto render`)
+unit-5.html
+unit-5_files/
+*.html
+*-files/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*~
+*.swp

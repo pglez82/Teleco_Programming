@@ -1,0 +1,259 @@
+/* ==== Tema personalizado para unit-5 (base: revealjs "simple") ==== */
+
+:root {
+  --uni-blue: #1f3a5f;
+  --uni-blue-light: #eaf0f7;
+  --uni-orange: #d97b29;
+  --uni-green: #2e7d4f;
+  --uni-red: #b03a3a;
+}
+
+/* ---------- Tipografía y colores base ---------- */
+.reveal {
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color: #2b2b2b;
+}
+
+.reveal h1, .reveal h2, .reveal h3 {
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 700;
+  color: var(--uni-blue);
+  text-transform: none;
+}
+
+.reveal h1 { font-size: 2.1em; }
+.reveal h2 { font-size: 1.5em; border-bottom: 3px solid var(--uni-orange); padding-bottom: 6px; }
+
+.reveal a { color: var(--uni-blue); }
+
+/* Slide de título (portada) */
+.reveal .slides section#title-slide {
+  background: linear-gradient(160deg, var(--uni-blue) 0%, #2c5282 100%);
+}
+.reveal .slides section#title-slide h1,
+.reveal .slides section#title-slide p,
+.reveal .slides section#title-slide .subtitle {
+  color: #ffffff;
+}
+
+/* Diapositivas de sección (cabeceras de tema) */
+.reveal .slides section.section-slide {
+  background: var(--uni-blue-light);
+}
+.reveal .slides section.section-slide h1 {
+  font-size: 2.6em;
+  border-bottom: 4px solid var(--uni-orange);
+  display: inline-block;
+  padding-bottom: 8px;
+}
+
+/* ---------- Código ---------- */
+.reveal pre {
+  font-size: 0.62em;
+  width: 100%;
+  box-shadow: 0 2px 8px rgba(31, 58, 95, 0.15);
+  border-radius: 6px;
+}
+.reveal pre code {
+  padding: 12px 16px;
+  border-radius: 6px;
+  max-height: none;
+}
+.reveal code { font-size: 0.95em; }
+
+/* ---------- Listas ---------- */
+.reveal ul { font-size: 0.92em; }
+.reveal li { margin-bottom: 0.35em; }
+.reveal li::marker { color: var(--uni-orange); }
+
+/* ---------- Callouts ---------- */
+.reveal .callout {
+  border-radius: 8px;
+  font-size: 0.85em;
+}
+.reveal .callout.callout-note .callout-title { color: var(--uni-blue); }
+.reveal .callout.callout-tip .callout-title { color: var(--uni-orange); }
+
+/* ---------- Diagramas de vectores ---------- */
+.vector-diagram {
+  display: inline-block;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 0.85em;
+  margin: 0.6em 0;
+}
+.vector-diagram .row { display: flex; align-items: stretch; }
+.vector-diagram .cell {
+  border: 2px solid var(--uni-blue);
+  padding: 10px 0;
+  text-align: center;
+  width: 62px;
+  background: #ffffff;
+}
+.vector-diagram .cell.unsorted { background: #fdf1dc; }
+.vector-diagram .cell.sorted   { background: #e2f0e6; }
+.vector-diagram .cell.current  { background: var(--uni-orange); color: #fff; font-weight: bold; }
+.vector-diagram .idx {
+  text-align: center;
+  font-size: 0.72em;
+  margin-top: 3px;
+  color: #555;
+}
+.vector-diagram .zone {
+  text-align: center;
+  font-size: 0.7em;
+  margin-top: 4px;
+  font-weight: bold;
+}
+.vector-diagram .zone.sorted   { color: var(--uni-green); }
+.vector-diagram .zone.unsorted { color: var(--uni-orange); }
+.vector-label {
+  font-family: "Consolas", monospace;
+  font-style: italic;
+  align-self: center;
+  margin-right: 8px;
+}
+
+/* ---------- Tablas ---------- */
+.reveal table {
+  font-size: 0.8em;
+  margin: 0.5em auto;
+}
+.reveal table th {
+  background: var(--uni-blue);
+  color: #fff;
+}
+.reveal table td, .reveal table th {
+  border: 1px solid #c9d4e0;
+  padding: 6px 14px;
+}
+.reveal table tr:nth-child(even) td { background: var(--uni-blue-light); }
+
+/* ---------- Mermaid ---------- */
+.reveal svg.mermaid-js { max-height: 420px; }
+
+/* ---------- Heapify: pasos del hundimiento ---------- */
+.heap-intro { font-size: 0.72em; margin: 0.2em 0 0.4em; }
+.heap-steps .cell-output-display { margin: 0; }
+.heap-steps svg.mermaid-js { max-height: 140px !important; margin: 0 auto; }
+.heap-steps p {
+  font-size: 0.6em;
+  text-align: center;
+  margin: 0 0 2px 0;
+  color: var(--uni-blue);
+}
+.heap-steps .heap-arrow {
+  font-size: 2em;
+  color: var(--uni-orange);
+  text-align: center;
+  margin-top: 70px;
+}
+
+/* ---------- Widget interactivo: bubble sort ---------- */
+.sort-widget {
+  margin-top: 0.6em;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+.sort-widget .b-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.sort-widget button {
+  font-size: 0.72em;
+  padding: 8px 18px;
+  border: none;
+  border-radius: 6px;
+  background: var(--uni-blue);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+.sort-widget button:hover { background: #2c5282; }
+.sort-widget button:active { transform: scale(0.96); }
+.sort-widget button.b-play { background: var(--uni-orange); }
+.sort-widget button.b-play:hover { background: #c06a20; }
+.sort-widget .b-status {
+  font-size: 0.62em;
+  color: #444;
+  margin-left: auto;
+}
+.sort-widget .b-array {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.sort-widget .b-cell {
+  width: 72px;
+  border-radius: 8px;
+  border: 2px solid var(--uni-blue);
+  background: #fff;
+  text-align: center;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+.sort-widget .b-cell .b-val {
+  font-size: 1.5em;
+  font-weight: 700;
+  padding: 10px 0 4px;
+}
+.sort-widget .b-cell .b-idx {
+  font-size: 0.7em;
+  color: #666;
+  padding-bottom: 6px;
+}
+.sort-widget .b-cell.b-cmp {
+  background: var(--uni-orange);
+  border-color: var(--uni-orange);
+  transform: translateY(-6px);
+}
+.sort-widget .b-cell.b-cmp .b-idx { color: #ffe9d4; }
+.sort-widget .b-cell.b-swap {
+  background: var(--uni-red);
+  border-color: var(--uni-red);
+  transform: translateY(-6px);
+}
+.sort-widget .b-cell.b-swap .b-idx { color: #f6d6d6; }
+.sort-widget .b-cell.b-sorted {
+  background: #e2f0e6;
+  border-color: var(--uni-green);
+}
+.sort-widget .b-cell.b-sorted .b-val { color: var(--uni-green); }
+.sort-widget .b-msg {
+  text-align: center;
+  font-size: 0.8em;
+  margin-top: 12px;
+  color: var(--uni-green);
+  font-weight: 700;
+}
+
+/* ---------- Numeración ---------- */
+.reveal .slide-number {
+  font-size: 14px;
+  color: var(--uni-blue);
+}
+/* ---------- Clases extra para widgets ---------- */
+.sort-widget .b-cell.b-pmin {
+  background: #dce8f5;
+  border-color: var(--uni-blue);
+  transform: translateY(-6px);
+}
+.sort-widget .b-cell.b-pmin .b-val { color: var(--uni-blue); }
+.sort-widget .b-cell.b-dim { opacity: 0.22; }
+.sort-widget .b-cell.b-found {
+  background: var(--uni-green);
+  border-color: var(--uni-green);
+}
+.sort-widget .b-cell.b-found .b-val { color: #fff; }
+.sort-widget .b-cell.b-found .b-idx { color: #d9efe2; }
+.sort-widget .h-tree { text-align: center; margin-bottom: 8px; }
+.sort-widget .h-tree svg { max-width: 100%; }
+.sort-widget .b-msg.b-fail { color: var(--uni-red); }
+.sort-widget .b-target {
+  text-align: center;
+  font-size: 1em;
+  margin-bottom: 12px;
+  color: var(--uni-blue);
+}
+.sort-widget .b-target b { font-size: 1.2em; }
+.sort-widget .b-target .b-absent { color: #999; font-size: 0.75em; font-style: italic; }
