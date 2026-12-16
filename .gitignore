@@ -2,14 +2,12 @@
 .quarto/
 /_site/
 
-# Rendered output (regenerate with `quarto render`)
-unit-5.html
-unit-5_files/
-*.html
-*-files/
+# Rendered output lives in _site/ (regenerate with `quarto render`)
 
 # OS / editor junk
 .DS_Store
 Thumbs.db
 *~
 *.swp
+/.quarto/
+**/*.quarto_ipynb
