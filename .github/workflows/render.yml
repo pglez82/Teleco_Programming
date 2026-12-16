@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Quarto
-        uses: quarto-actions/setup@v2
+        uses: quarto-dev/quarto-actions/setup@v2
 
       - name: Render project
         run: quarto render
